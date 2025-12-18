@@ -1,0 +1,66 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  auth:
+    build: .
+    container_name: auth-server
+    restart: always
+    ports:
+      - "8001:8001"
+    depends_on:
+      - mysql
+      - prometheus
+      - rabbitmq
+
+  generator:
+    build: .
+    container_name: generator
+    restart: always
+    depends_on:
+      - mysql
+      - rabbitmq
+    ports:
+      - "8000:8000"
+    command: ["python", "generator.py"]
+
+volumes:
+  db_data:
+  grafana_data:

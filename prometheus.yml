@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: "python-generator"
+    static_configs:
+      - targets: ["generator:8000"]

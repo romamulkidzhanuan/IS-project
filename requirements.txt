@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+bcrypt
+mysql-connector-python
+prometheus-client
+python-multipart
+pika
+requests
